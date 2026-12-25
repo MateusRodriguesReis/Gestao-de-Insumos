@@ -1,3 +1,6 @@
+/**
+ * Componente: AvisosAulaSection.
+ */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Calendar, Trash2 } from 'lucide-react'
 import api, { getErrorMessage } from '../../services/api'

@@ -1,3 +1,6 @@
+/**
+ * Utilitário: itemForaCatalogo.
+ */
 import type { ItemSolicitacao, SugestaoStatus } from '../types'
 
 export function itemForaCatalogoApresentacao(item: ItemSolicitacao): string {

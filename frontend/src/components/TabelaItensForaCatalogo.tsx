@@ -1,3 +1,6 @@
+/**
+ * Componente: TabelaItensForaCatalogo.
+ */
 import { Pencil, Trash2, Check, X } from 'lucide-react'
 import type { ItemSolicitacao } from '../types'
 import { ObservacaoBotao } from './ItemObservacaoModal'

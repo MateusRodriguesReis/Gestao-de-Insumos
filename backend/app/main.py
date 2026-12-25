@@ -1,3 +1,10 @@
+"""Ponto de entrada da API FastAPI.
+
+Responsabilidades:
+- criar tabelas/migrações no startup
+- configurar CORS
+- registrar os routers por domínio
+"""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.db.session import Base, engine

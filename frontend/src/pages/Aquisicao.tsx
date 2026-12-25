@@ -1,3 +1,6 @@
+/**
+ * Página: Aquisicao.
+ */
 import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'

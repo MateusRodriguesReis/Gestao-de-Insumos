@@ -1,3 +1,6 @@
+/**
+ * Componente: OrganizacaoDocentesLista.
+ */
 import { ChevronRight, User } from 'lucide-react'
 import type { OrganizacaoDocente } from '../../types'
 import { Badge } from '../ui'

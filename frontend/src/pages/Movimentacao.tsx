@@ -1,3 +1,6 @@
+/**
+ * Página: Movimentacao.
+ */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowLeftRight, PackageCheck, Printer, Scale } from 'lucide-react'

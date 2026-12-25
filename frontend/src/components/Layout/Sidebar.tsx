@@ -1,3 +1,6 @@
+/**
+ * Menu lateral com navegação por perfil e ação de logout.
+ */
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'

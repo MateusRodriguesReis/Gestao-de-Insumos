@@ -1,3 +1,9 @@
+"""Dependências compartilhadas das rotas (auth/permissões).
+
+- get_db: sessão de banco por request
+- get_current_user: valida JWT e carrega usuário
+- role_required: guarda de autorização por perfil
+"""
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session

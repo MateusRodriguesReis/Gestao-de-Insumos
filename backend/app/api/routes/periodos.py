@@ -1,3 +1,5 @@
+"""Rotas de períodos de solicitação (janelas e categorias permitidas).
+"""
 from datetime import datetime, time
 from typing import List, Optional
 

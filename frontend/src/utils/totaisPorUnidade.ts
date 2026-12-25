@@ -1,3 +1,6 @@
+/**
+ * Cálculo de totais agregados por unidade de medida.
+ */
 import type { ItemConsolidado, ItemSolicitacao } from '../types'
 import { formatDecimalQuantity } from './masks'
 

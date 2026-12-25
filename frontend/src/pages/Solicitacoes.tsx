@@ -1,3 +1,6 @@
+/**
+ * Página: Solicitacoes.
+ */
 import { useEffect, useState, useMemo, Fragment } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {

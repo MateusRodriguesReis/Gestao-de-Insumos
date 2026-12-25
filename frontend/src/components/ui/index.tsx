@@ -1,3 +1,6 @@
+/**
+ * Componente de UI: index.
+ */
 import { ReactNode, ButtonHTMLAttributes } from 'react'
 import { Loader2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { semantic } from '../../utils/semanticColors'

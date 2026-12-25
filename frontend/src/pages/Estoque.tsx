@@ -1,3 +1,6 @@
+/**
+ * Página: Estoque.
+ */
 import { useEffect, useState, useMemo, Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, CheckCircle, Trash2, AlertTriangle, Clock, Package, Printer } from 'lucide-react'

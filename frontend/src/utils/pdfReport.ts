@@ -1,3 +1,6 @@
+/**
+ * Utilitário base para geração de relatórios em PDF.
+ */
 import jsPDF from 'jspdf'
 import autoTable, { type UserOptions } from 'jspdf-autotable'
 

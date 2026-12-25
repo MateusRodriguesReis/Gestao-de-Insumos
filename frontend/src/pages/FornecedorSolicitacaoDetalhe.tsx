@@ -1,3 +1,6 @@
+/**
+ * Página: FornecedorSolicitacaoDetalhe.
+ */
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Save, Send, Truck, Printer } from 'lucide-react'

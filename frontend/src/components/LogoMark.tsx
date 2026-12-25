@@ -1,3 +1,6 @@
+/**
+ * Marca/ícone visual do sistema usado em login e sidebar.
+ */
 import { ChefHat } from 'lucide-react'
 
 interface LogoMarkProps {

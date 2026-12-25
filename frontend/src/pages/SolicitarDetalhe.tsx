@@ -1,3 +1,6 @@
+/**
+ * Página: SolicitarDetalhe.
+ */
 ﻿import { useEffect, useState, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Pencil, Clock, ArrowLeftRight, Printer, Search } from 'lucide-react'

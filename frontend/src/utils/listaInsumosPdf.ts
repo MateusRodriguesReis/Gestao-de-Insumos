@@ -1,3 +1,6 @@
+/**
+ * Geração de PDF de lista de insumos.
+ */
 import jsPDF from 'jspdf'
 import autoTable, { type CellHookData } from 'jspdf-autotable'
 import type { Consolidado, Estoque, ItemConsolidado, ItemFornecedor, ItemSolicitacao, Perfil, Solicitacao, SolicitacaoFornecedor, StatusEnvio, Usuario } from '../types'

@@ -1,3 +1,6 @@
+/**
+ * Utilitário: envioFlow.
+ */
 import type { ItemFornecedor, SolicitacaoFornecedor, StatusEnvio } from '../types'
 
 export function itemPrecoTotal(it: ItemFornecedor): number | null {

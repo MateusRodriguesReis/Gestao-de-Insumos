@@ -1,3 +1,5 @@
+"""Rotas do portal do fornecedor (respostas de disponibilidade/preço).
+"""
 from datetime import datetime, date
 from decimal import Decimal
 from typing import List

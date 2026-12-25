@@ -1,3 +1,6 @@
+/**
+ * Página: FornecedorSolicitacoes.
+ */
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Eye, Truck, Printer } from 'lucide-react'

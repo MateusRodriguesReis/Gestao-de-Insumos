@@ -1,3 +1,7 @@
+"""Configuração do SQLAlchemy (engine, sessão e Base).
+
+Fornece o dependency `get_db` usado nas rotas.
+"""
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from app.core.config import settings

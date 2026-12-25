@@ -1,3 +1,6 @@
+/**
+ * Utilitário: groupByCategoria.
+ */
 import type { ItemConsolidado, ItemSolicitacao, Estoque } from '../types'
 
 export interface GrupoCategoria<T> {

@@ -1,3 +1,5 @@
+"""Rotas de notificações para o usuário.
+"""
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException

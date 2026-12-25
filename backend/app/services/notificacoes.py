@@ -1,3 +1,5 @@
+"""Serviço de notificações de domínio (criação/consulta de avisos).
+"""
 import uuid
 from sqlalchemy.orm import Session
 from app.models import Notificacao, Usuario

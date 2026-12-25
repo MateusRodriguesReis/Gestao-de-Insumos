@@ -1,3 +1,5 @@
+"""Utilitário para normalizar/validar entrada decimal.
+"""
 from decimal import Decimal, InvalidOperation
 from typing import Any
 

@@ -1,3 +1,6 @@
+/**
+ * Configuração de navegação/menu e regras de visibilidade por perfil.
+ */
 import type { Perfil } from '../types'
 
 export type NavIconKey =

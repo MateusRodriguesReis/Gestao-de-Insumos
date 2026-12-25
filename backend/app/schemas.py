@@ -1,3 +1,8 @@
+"""Schemas Pydantic (contratos de entrada/saída da API).
+
+Organizados por domínio (usuário, produto, solicitação, estoque, etc.).
+Usados para validação de payloads e serialização de respostas.
+"""
 from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List
 from datetime import datetime, date

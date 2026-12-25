@@ -1,3 +1,6 @@
+/**
+ * Página: Fornecedores.
+ */
 import { useEffect, useState } from 'react'
 import { Plus, Pencil } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'

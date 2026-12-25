@@ -1,3 +1,6 @@
+/**
+ * Página: Categorias.
+ */
 import { useEffect, useState, useMemo } from 'react'
 import { Plus, Pencil, Trash2, ArrowLeft, Tag } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'

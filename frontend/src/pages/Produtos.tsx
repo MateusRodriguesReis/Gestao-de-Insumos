@@ -1,3 +1,6 @@
+/**
+ * Página: Produtos.
+ */
 import { useEffect, useState, useMemo } from 'react'
 import { Plus, Search, Pencil, Trash2, ArrowLeft, Tag } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'

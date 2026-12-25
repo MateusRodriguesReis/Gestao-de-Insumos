@@ -1,3 +1,6 @@
+/**
+ * Página de conta do usuário logado (dados/senha).
+ */
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { UserCircle, LogOut } from 'lucide-react'

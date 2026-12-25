@@ -1,3 +1,5 @@
+"""Rotas de gestão de usuários (CRUD/ativação/perfis).
+"""
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List

@@ -1,3 +1,6 @@
+/**
+ * Badge de status para itens sugeridos (pendente/aprovada/rejeitada).
+ */
 import type { SugestaoStatus } from '../types'
 import { labelSugestaoStatus, classeSugestaoStatus } from '../utils/itemForaCatalogo'
 

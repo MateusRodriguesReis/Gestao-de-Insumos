@@ -1,3 +1,6 @@
+/**
+ * Contexto de autenticação: usuário logado, login/logout e verificação de permissão.
+ */
 import { createContext, useContext, useState, useCallback, ReactNode } from 'react'
 import api from '../services/api'
 import type { Usuario, Perfil } from '../types'

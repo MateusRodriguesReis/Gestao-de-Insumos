@@ -1,3 +1,6 @@
+/**
+ * Mapeamento de ícones usados na navegação.
+ */
 import {
   LayoutDashboard, ClipboardList, ShoppingCart, Package, Tag,
   Warehouse, Truck, ShoppingBag, Users, BarChart3, Settings,

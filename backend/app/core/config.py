@@ -1,3 +1,7 @@
+"""Configurações da aplicação (env/settings).
+
+Centraliza variáveis de ambiente como banco, JWT e CORS.
+"""
 from pydantic_settings import BaseSettings
 
 

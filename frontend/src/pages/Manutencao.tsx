@@ -1,3 +1,6 @@
+/**
+ * Página: Manutencao.
+ */
 import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, Database, ShieldAlert } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'

@@ -1,3 +1,6 @@
+/**
+ * Definição das rotas da aplicação (React Router) e proteção por autenticação.
+ */
 import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import Layout from './components/Layout/Layout'

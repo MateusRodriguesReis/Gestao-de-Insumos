@@ -1,3 +1,6 @@
+/**
+ * Componente: OrganizacaoItensPainel.
+ */
 import { useEffect, useMemo, useState } from 'react'
 import type { OrganizacaoItem } from '../../types'
 

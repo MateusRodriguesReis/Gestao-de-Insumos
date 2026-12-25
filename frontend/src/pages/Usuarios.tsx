@@ -1,3 +1,6 @@
+/**
+ * Gestão de usuários (admin).
+ */
 import { useEffect, useState, useMemo } from 'react'
 import { Plus, Pencil, UserX, ArrowLeft, Users, Shield, GraduationCap, Building2, ClipboardList, ChefHat, Truck, KeyRound } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'

@@ -1,3 +1,6 @@
+/**
+ * Linha do tempo visual do status de envio/cotação.
+ */
 import type { SolicitacaoFornecedor } from '../types'
 import { buildEnvioTimeline } from '../utils/envioFlow'
 import { Check } from 'lucide-react'

@@ -1,3 +1,4 @@
+/* Módulo index do frontend. */
 @import './styles/app-shell.css';
 
 @tailwind base;

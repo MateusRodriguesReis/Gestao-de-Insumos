@@ -1,3 +1,6 @@
+/**
+ * Página de login (autenticação do usuário).
+ */
 import { useState, FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {

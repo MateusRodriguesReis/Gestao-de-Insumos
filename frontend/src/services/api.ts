@@ -1,3 +1,6 @@
+/**
+ * Cliente HTTP (Axios) e funções de acesso à API, organizadas por domínio.
+ */
 import axios, { type AxiosError } from 'axios'
 
 // Usa proxy do Vite em dev (/api → localhost:8000)

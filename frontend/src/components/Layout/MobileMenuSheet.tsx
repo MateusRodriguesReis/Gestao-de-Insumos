@@ -1,3 +1,6 @@
+/**
+ * Menu mobile (sheet) com links de navegação.
+ */
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { LogOut, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'

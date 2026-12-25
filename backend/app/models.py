@@ -1,3 +1,8 @@
+"""Modelos ORM (SQLAlchemy) do domínio.
+
+Define tabelas, enums de domínio, relacionamentos e constraints.
+Os modelos são a base do schema do banco e usados pelas rotas/serviços.
+"""
 import uuid
 from datetime import datetime, timezone
 from typing import Optional

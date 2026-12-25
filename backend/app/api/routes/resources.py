@@ -1,3 +1,7 @@
+"""Rotas principais de recursos do domínio.
+
+Agrupa endpoints de solicitações, estoque, aquisições, fornecedores e relatórios.
+"""
 from fastapi import APIRouter, Depends, HTTPException, Query, Body
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func

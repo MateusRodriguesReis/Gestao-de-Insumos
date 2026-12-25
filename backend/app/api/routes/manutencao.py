@@ -1,3 +1,5 @@
+"""Rotas de manutenção/apoio operacional (admin).
+"""
 from typing import Dict, List, Set
 
 from fastapi import APIRouter, Depends, HTTPException

@@ -1,3 +1,6 @@
+/**
+ * Helpers de layout/agrupamento para movimentação de estoque.
+ */
 import type { Movimentacao } from '../types'
 
 export interface GrupoHistoricoMov {

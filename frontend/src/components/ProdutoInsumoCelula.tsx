@@ -1,3 +1,6 @@
+/**
+ * Componente: ProdutoInsumoCelula.
+ */
 export interface ProdutoInsumoCelulaProps {
   nome: string
   apresentacao?: string | null

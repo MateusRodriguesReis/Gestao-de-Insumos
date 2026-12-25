@@ -1,3 +1,5 @@
+"""Script de execução local do backend (uvicorn em modo reload).
+"""
 import os
 import uvicorn
 

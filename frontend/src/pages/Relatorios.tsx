@@ -1,3 +1,6 @@
+/**
+ * Página: Relatorios.
+ */
 import { useState } from 'react'
 import { Download, FileText, Search, ChevronDown, ChevronRight } from 'lucide-react'
 import api from '../services/api'

@@ -1,3 +1,6 @@
+/**
+ * Layout principal autenticado (sidebar, topbar, conteúdo e navegação mobile).
+ */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Bell, ChevronLeft, ChevronRight, LogOut } from 'lucide-react'

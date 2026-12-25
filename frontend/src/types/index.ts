@@ -1,3 +1,6 @@
+/**
+ * Tipos TypeScript compartilhados (modelos de domínio e respostas da API).
+ */
 export type Perfil = 'admin' | 'docente' | 'direcao' | 'coordenacao' | 'cozinha' | 'fornecedor'
 
 export type StatusSolicitacao = 'rascunho' | 'enviada' | 'em_analise' | 'aprovada' | 'rejeitada'

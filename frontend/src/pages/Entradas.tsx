@@ -1,3 +1,6 @@
+/**
+ * Página: Entradas.
+ */
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, PackageCheck, Truck, Printer } from 'lucide-react'

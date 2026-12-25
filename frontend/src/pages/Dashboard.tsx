@@ -1,3 +1,6 @@
+/**
+ * Dashboard com resumo/indicadores por perfil.
+ */
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {

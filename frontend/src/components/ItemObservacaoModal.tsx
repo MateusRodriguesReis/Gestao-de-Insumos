@@ -1,3 +1,6 @@
+/**
+ * Modal para visualizar/editar observação de item.
+ */
 import { useEffect, useState } from 'react'
 import { Modal, Button, Textarea } from './ui'
 

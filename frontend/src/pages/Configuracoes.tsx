@@ -1,3 +1,6 @@
+/**
+ * Página: Configuracoes.
+ */
 import { useEffect, useState } from 'react'
 import { Plus, Pencil, Trash2, CalendarClock, Tag } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'

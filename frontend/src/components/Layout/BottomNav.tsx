@@ -1,3 +1,6 @@
+/**
+ * Navegação inferior para telas mobile.
+ */
 import { NavLink, useLocation } from 'react-router-dom'
 import { MoreHorizontal } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'

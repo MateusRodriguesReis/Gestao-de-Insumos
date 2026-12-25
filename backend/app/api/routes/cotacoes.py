@@ -1,3 +1,5 @@
+"""Rotas de cotações/envios para fornecedores.
+"""
 from datetime import datetime
 from typing import List, Optional
 

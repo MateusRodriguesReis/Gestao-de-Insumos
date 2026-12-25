@@ -1,3 +1,6 @@
+/**
+ * Formatação de rótulos de períodos de solicitação.
+ */
 import type { Periodo, Solicitacao, TipoPeriodo } from '../types'
 
 const MESES_FULL = [
