@@ -1,0 +1,17 @@
+{
+  "name": "Gestão de Insumos",
+  "short_name": "Insumos",
+  "description": "Sistema de gestão de insumos para cozinha escolar",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#1a4480",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

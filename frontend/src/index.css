@@ -1,0 +1,29 @@
+@import './styles/app-shell.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  body {
+    background-color: #eef4fc;
+    color: #1a2b45;
+    font-family: 'Sora', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #c5d4e8; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #98aec5; }
+}
+
+@layer components {
+  /* Seleção de linha de tabela */
+  tbody tr[data-selected="true"] {
+    background-color: #dbeafe !important; /* blue-100 */
+    outline: 1px solid #93c5fd;
+    outline-offset: -1px;
+  }
+  tbody tr { cursor: pointer; }
+}

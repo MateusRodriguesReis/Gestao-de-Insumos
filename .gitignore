@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+*.egg
+.venv/
+venv/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Environment
+.env
+.env.prod
+backend/.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/settings.json
+
+# Dumps de banco de dados
+dumps/
+
+# Artefatos locais / planilhas de importação
+debug-*.log
+ui-test-screenshots/
+*.xlsx
+*.xls

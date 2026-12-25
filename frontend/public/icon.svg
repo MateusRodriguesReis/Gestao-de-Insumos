@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-label="Gestão de Insumos">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a4480"/>
+      <stop offset="100%" stop-color="#2563a8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 352V236c0-46 30-86 76-100v-22c0-12 10-22 22-22h16c12 0 22 10 22 22v22c46 14 76 54 76 100v116"/>
+    <path d="M132 352h248"/>
+    <path d="M172 392h168"/>
+  </g>
+  <circle cx="256" cy="190" r="10" fill="#ffffff"/>
+</svg>
