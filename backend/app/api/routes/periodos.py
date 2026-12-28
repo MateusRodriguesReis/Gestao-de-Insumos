@@ -2,6 +2,7 @@
 """
 from datetime import datetime, time
 from typing import List, Optional
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload
@@ -13,6 +14,7 @@ from app.schemas import PeriodoCreate, PeriodoUpdate, PeriodoOut, PeriodoBase, C
 import uuid
 
 router = APIRouter()
+TZ_BRASIL = ZoneInfo("America/Sao_Paulo")
 
 
 def _parse_hora(valor: Optional[str]) -> Optional[time]:
@@ -39,7 +41,7 @@ def _dentro_janela_horaria(p: PeriodoSolicitacao, agora: datetime) -> bool:
 def esta_aberto(p: PeriodoSolicitacao, agora: Optional[datetime] = None) -> bool:
     if not p.ativo:
         return False
-    agora = agora or datetime.now()
+    agora = agora or datetime.now(TZ_BRASIL)
 
     if p.tipo == "diaria":
         return _dentro_janela_horaria(p, agora)
@@ -153,7 +155,7 @@ def categorias_permitidas(periodo_id: str, db: Session = Depends(get_db), _=Depe
 
 
 @router.post("", response_model=PeriodoOut, status_code=201)
-def criar(payload: PeriodoCreate, db: Session = Depends(get_db), current_user=Depends(require_perfil("admin", "direcao", "coordenacao"))):
+def criar(payload: PeriodoCreate, db: Session = Depends(get_db), current_user=Depends(require_perfil("admin"))):
     _validar(payload)
     data = payload.model_dump(exclude={"categoria_ids"})
     p = PeriodoSolicitacao(id=str(uuid.uuid4()), criado_por=current_user.id, **data)
@@ -170,7 +172,7 @@ def criar(payload: PeriodoCreate, db: Session = Depends(get_db), current_user=De
 
 
 @router.put("/{periodo_id}", response_model=PeriodoOut)
-def atualizar(periodo_id: str, payload: PeriodoUpdate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao", "coordenacao"))):
+def atualizar(periodo_id: str, payload: PeriodoUpdate, db: Session = Depends(get_db), _=Depends(require_perfil("admin"))):
     p = db.query(PeriodoSolicitacao).options(
         joinedload(PeriodoSolicitacao.categorias),
     ).filter(PeriodoSolicitacao.id == periodo_id).first()
@@ -190,7 +192,7 @@ def atualizar(periodo_id: str, payload: PeriodoUpdate, db: Session = Depends(get
 
 
 @router.delete("/{periodo_id}", status_code=204)
-def deletar(periodo_id: str, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao", "coordenacao"))):
+def deletar(periodo_id: str, db: Session = Depends(get_db), _=Depends(require_perfil("admin"))):
     p = db.query(PeriodoSolicitacao).filter(PeriodoSolicitacao.id == periodo_id).first()
     if not p:
         raise HTTPException(status_code=404, detail="Período não encontrado")

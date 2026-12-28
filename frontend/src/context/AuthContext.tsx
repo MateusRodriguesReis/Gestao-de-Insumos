@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const canWrite = !!usuario && usuario.perfil !== 'coordenacao'
   const canAprovarSolicitacaoDocente = !!usuario && ['admin', 'direcao', 'coordenacao'].includes(usuario.perfil)
-  const canEditCatalogo = !!usuario && ['admin', 'direcao', 'coordenacao'].includes(usuario.perfil)
+  const canEditCatalogo = !!usuario && ['admin', 'direcao'].includes(usuario.perfil)
   const canGerenciarProvisorios = canEditCatalogo
 
   return (

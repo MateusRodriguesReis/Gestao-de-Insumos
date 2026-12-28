@@ -20,11 +20,20 @@ def new_uuid() -> str:
 
 
 def utcnow() -> datetime:
-    """UTC sem timezone (compatível com DATETIME do MySQL).
+    """UTC sem timezone (compatível com DATETIME do MySQL/PostgreSQL).
 
     Substitui `datetime.utcnow`, removido/depreciado a partir do Python 3.12.
     """
     return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def enum_type(*values: str, name: str):
+    """Enum portável (VARCHAR + CHECK), compatível com MySQL e PostgreSQL.
+
+    PostgreSQL exige nome para tipos ENUM nativos; usar VARCHAR + CHECK evita
+    acoplamento a DDL de enum e facilita evolução do schema.
+    """
+    return Enum(*values, name=name, native_enum=False, length=40)
 
 
 # ── Valores de Enum reutilizáveis ───────────────────────────────────────────────
@@ -69,7 +78,7 @@ class PeriodoSolicitacao(UUIDMixin, TimestampMixin, Base):
 
     nome = Column(String(120), nullable=False)
     descricao = Column(String(500), nullable=True)
-    tipo = Column(Enum(*TIPOS_PERIODO), nullable=False)
+    tipo = Column(enum_type(*TIPOS_PERIODO, name="tipo_periodo"), nullable=False)
     ativo = Column(Boolean, nullable=False, default=True)
 
     # Janela de horário (opcional; usada em diária/semanal/mensal)
@@ -115,7 +124,7 @@ class Usuario(UUIDMixin, TimestampMixin, Base):
     nome = Column(String(120), nullable=False)
     email = Column(String(120), nullable=False, unique=True)
     senha_hash = Column(String(255), nullable=False)
-    perfil = Column(Enum(*PERFIS), nullable=False)
+    perfil = Column(enum_type(*PERFIS, name="perfil"), nullable=False)
     ativo = Column(Boolean, nullable=False, default=True)
 
     solicitacoes = relationship("Solicitacao", back_populates="docente", foreign_keys="Solicitacao.docente_id")
@@ -212,7 +221,7 @@ class Solicitacao(UUIDMixin, TimestampMixin, Base):
     periodo_id = Column(String(36), ForeignKey("periodo_solicitacao.id", ondelete="SET NULL"), nullable=True)
     mes = Column(SmallInteger, nullable=False)
     ano = Column(SmallInteger, nullable=False)
-    status = Column(Enum(*STATUS_SOLICITACAO), nullable=False, default="rascunho")
+    status = Column(enum_type(*STATUS_SOLICITACAO, name="status_solicitacao"), nullable=False, default="rascunho")
 
     docente = relationship("Usuario", back_populates="solicitacoes", foreign_keys=[docente_id])
     periodo = relationship("PeriodoSolicitacao")
@@ -238,14 +247,14 @@ class ItemSolicitacao(UUIDMixin, Base):
     variacao = Column(String(100), nullable=True)
     produto_nome = Column(String(120), nullable=True)
     sugerido = Column(Boolean, nullable=False, default=False)
-    sugestao_status = Column(Enum(*STATUS_SUGESTAO), nullable=True)
+    sugestao_status = Column(enum_type(*STATUS_SUGESTAO, name="status_sugestao"), nullable=True)
     quantidade_solicitada = Column(Numeric(10, 3), nullable=False)
     quantidade_estoque = Column(Numeric(10, 3), nullable=False, default=0)
     quantidade_comprar = Column(Numeric(10, 3), nullable=False, default=0)
     quantidade_movimentacao = Column(Numeric(10, 3), nullable=False, default=0)
     quantidade_separada = Column(Numeric(10, 3), nullable=False, default=0)
     quantidade_baixada = Column(Numeric(10, 3), nullable=False, default=0)
-    movimentacao_status = Column(Enum(*STATUS_MOVIMENTACAO_ITEM), nullable=True)
+    movimentacao_status = Column(enum_type(*STATUS_MOVIMENTACAO_ITEM, name="status_movimentacao_item"), nullable=True)
     movimentacao_solicitada_em = Column(DateTime, nullable=True)
     movimentacao_separada_em = Column(DateTime, nullable=True)
     observacao = Column(String(255))
@@ -317,7 +326,7 @@ class PedidoCompra(UUIDMixin, TimestampMixin, Base):
     periodo_id = Column(String(36), ForeignKey("periodo_solicitacao.id", ondelete="SET NULL"), nullable=True)
     mes = Column(SmallInteger, nullable=False)
     ano = Column(SmallInteger, nullable=False)
-    status = Column(Enum(*STATUS_PEDIDO), nullable=False, default="aberto")
+    status = Column(enum_type(*STATUS_PEDIDO, name="status_pedido"), nullable=False, default="aberto")
 
     criado_por_usuario = relationship("Usuario", back_populates="pedidos")
     periodo = relationship("PeriodoSolicitacao", back_populates="pedidos")
@@ -359,7 +368,7 @@ class SolicitacaoFornecedor(UUIDMixin, TimestampMixin, Base):
         String(36), ForeignKey("pedido_compra.id", ondelete="CASCADE"), nullable=True
     )
     fornecedor_id = Column(String(36), ForeignKey("fornecedor.id"), nullable=False)
-    status = Column(Enum(*STATUS_ENVIO), nullable=False, default="enviada")
+    status = Column(enum_type(*STATUS_ENVIO, name="status_envio"), nullable=False, default="enviada")
     respondido_em = Column(DateTime, nullable=True)
     observacao_rejeicao = Column(String(500), nullable=True)
     aprovado_por = Column(String(36), ForeignKey("usuario.id", ondelete="SET NULL"), nullable=True)
@@ -447,14 +456,14 @@ class Estoque(UUIDMixin, Base):
     fornecedor_id = Column(String(36), ForeignKey("fornecedor.id", ondelete="SET NULL"))
     item_fornecedor_id = Column(String(36), ForeignKey("item_fornecedor.id", ondelete="SET NULL"), nullable=True)
     aquisicao_direta_id = Column(String(36), ForeignKey("aquisicao_direta.id", ondelete="SET NULL"), nullable=True)
-    origem_entrada = Column(Enum(*ORIGENS_ENTRADA), nullable=False, default="aquisicao_direta")
+    origem_entrada = Column(enum_type(*ORIGENS_ENTRADA, name="origem_entrada"), nullable=False, default="aquisicao_direta")
     recebido_por = Column(String(36), ForeignKey("usuario.id"), nullable=False)
     quantidade_recebida = Column(Numeric(10, 3), nullable=False)
     quantidade_atual = Column(Numeric(10, 3), nullable=False)
     data_entrada = Column(Date, nullable=False)
     data_validade = Column(Date, nullable=False)
     lote = Column(String(60))
-    status = Column(Enum(*STATUS_ESTOQUE), nullable=False, default="normal")
+    status = Column(enum_type(*STATUS_ESTOQUE, name="status_estoque"), nullable=False, default="normal")
     observacao = Column(String(255))
 
     produto = relationship("Produto", back_populates="estoques")
@@ -476,7 +485,7 @@ class MovimentacaoEstoque(UUIDMixin, TimestampMixin, Base):
     usuario_id = Column(String(36), ForeignKey("usuario.id"), nullable=False)
     docente_id = Column(String(36), ForeignKey("usuario.id", ondelete="SET NULL"), nullable=True)
     item_solicitacao_id = Column(String(36), ForeignKey("item_solicitacao.id", ondelete="SET NULL"), nullable=True)
-    tipo = Column(Enum(*TIPOS_MOVIMENTACAO), nullable=False)
+    tipo = Column(enum_type(*TIPOS_MOVIMENTACAO, name="tipo_movimentacao"), nullable=False)
     quantidade = Column(Numeric(10, 3), nullable=False)
     motivo = Column(String(255))
 
@@ -513,7 +522,7 @@ class Auditoria(UUIDMixin, TimestampMixin, Base):
     usuario_id = Column(String(36), ForeignKey("usuario.id"), nullable=False)
     tabela = Column(String(60), nullable=False)
     registro_id = Column(String(36), nullable=False)
-    operacao = Column(Enum(*OPERACOES_AUDITORIA), nullable=False)
+    operacao = Column(enum_type(*OPERACOES_AUDITORIA, name="operacao_auditoria"), nullable=False)
     dados_anteriores = Column(JSON)
     dados_novos = Column(JSON)
 

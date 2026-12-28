@@ -1,6 +1,10 @@
-"""Migrações incrementais do schema MySQL (idempotentes)."""
-import uuid
+"""Migrações incrementais do schema.
 
+Para instalações novas (Postgres no Docker), o schema é criado por
+`Base.metadata.create_all`. As migrações manuais abaixo são legadas e
+específicas de MySQL (ALTER/MODIFY/ENUM) para bancos existentes; em outros
+dialetos elas são ignoradas com segurança.
+"""
 from sqlalchemy import inspect, text
 
 from app.db.session import engine, Base, SessionLocal
@@ -53,7 +57,12 @@ def _vincular_produtos_opcoes(eng) -> None:
 
 
 def run_migrations() -> int:
+    # Garante schema em banco novo (Postgres/dev/docker).
     Base.metadata.create_all(bind=engine)
+
+    if engine.dialect.name != "mysql":
+        # Migrações incrementais abaixo usam DDL específico de MySQL.
+        return 0
 
     with engine.connect() as conn:
         inspector = inspect(engine)

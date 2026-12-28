@@ -8,6 +8,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.core.config import settings
 from app.db.session import get_db
 from app.models import (
     Usuario,
@@ -97,6 +98,8 @@ DEPENDENCIAS: Dict[str, List[str]] = {
 def require_admin(current_user: Usuario = Depends(get_current_user)) -> Usuario:
     if current_user.perfil != "admin":
         raise HTTPException(status_code=403, detail="Acesso restrito ao administrador")
+    if current_user.email == settings.DEMO_ADMIN_EMAIL and not settings.ALLOW_DEMO_MAINTENANCE:
+        raise HTTPException(status_code=403, detail="Manutenção indisponível para o administrador demo")
     return current_user
 
 

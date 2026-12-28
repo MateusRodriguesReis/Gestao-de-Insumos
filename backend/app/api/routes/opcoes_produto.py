@@ -22,7 +22,7 @@ def _crud(router: APIRouter, model, rotulo: str, fk_field: str):
         return db.query(model).order_by(model.nome).all()
 
     @router.post("", response_model=OpcaoProdutoOut, status_code=201)
-    def criar(payload: OpcaoProdutoCreate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao", "coordenacao"))):
+    def criar(payload: OpcaoProdutoCreate, db: Session = Depends(get_db), _=Depends(require_perfil("admin"))):
         nome = payload.nome.strip()
         if not nome:
             raise HTTPException(status_code=400, detail="Informe um nome")
@@ -35,7 +35,7 @@ def _crud(router: APIRouter, model, rotulo: str, fk_field: str):
         return obj
 
     @router.put("/{obj_id}", response_model=OpcaoProdutoOut)
-    def atualizar(obj_id: str, payload: OpcaoProdutoUpdate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao", "coordenacao"))):
+    def atualizar(obj_id: str, payload: OpcaoProdutoUpdate, db: Session = Depends(get_db), _=Depends(require_perfil("admin"))):
         obj = db.query(model).filter(model.id == obj_id).first()
         if not obj:
             raise HTTPException(status_code=404, detail=f"{rotulo} não encontrada")
@@ -52,7 +52,7 @@ def _crud(router: APIRouter, model, rotulo: str, fk_field: str):
         return obj
 
     @router.delete("/{obj_id}", status_code=204)
-    def deletar(obj_id: str, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao", "coordenacao"))):
+    def deletar(obj_id: str, db: Session = Depends(get_db), _=Depends(require_perfil("admin"))):
         obj = db.query(model).filter(model.id == obj_id).first()
         if not obj:
             raise HTTPException(status_code=404, detail=f"{rotulo} não encontrada")

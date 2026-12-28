@@ -23,7 +23,13 @@ interface StatCard { label: string; value: number; valueSuffix?: string; icon: R
 interface QuickAction { to: string; label: string; shortLabel?: string; icon: React.ReactNode; tone: SemanticKey; state?: object }
 
 function saudacao(): string {
-  const h = new Date().getHours()
+  const hora = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    hour: 'numeric',
+    hourCycle: 'h23',
+  }).format(new Date())
+  const h = Number(hora)
+  if (h < 5) return 'Boa madrugada'
   if (h < 12) return 'Bom dia'
   if (h < 18) return 'Boa tarde'
   return 'Boa noite'
@@ -529,6 +535,9 @@ export default function Dashboard() {
   ] : []
 
   const quickActions: QuickAction[] = [
+    ...(usuario?.perfil === 'admin'
+      ? [{ to: '/solicitacoes/nova', label: 'Nova solicitação', shortLabel: 'Nova', icon: <Plus size={18}/>, tone: 'info' as const, state: { nova: true } }]
+      : []),
     ...(isCoordenacao ? [
       { to: '/solicitacoes/nova', label: 'Nova solicitação', shortLabel: 'Nova', icon: <Plus size={18}/>, tone: 'info' as const, state: { nova: true } },
       { to: '/solicitacoes?visao=minhas', label: 'Minhas solicitações', shortLabel: 'Minhas', icon: <ClipboardList size={18}/>, tone: 'success' as const },
@@ -548,8 +557,8 @@ export default function Dashboard() {
     ] : []),
     ...(hasPermission(['direcao']) ? [{ to: '/aquisicao', label: 'Aquisição', icon: <ShoppingCart size={18}/>, tone: 'purple' as const }] : []),
     ...(hasPermission(['direcao', 'coordenacao']) ? [{ to: '/relatorios', label: 'Relatórios', icon: <CheckCircle2 size={18}/>, tone: 'info' as const }] : []),
-    ...(hasPermission(['admin', 'direcao']) ? [{ to: '/usuarios', label: 'Usuários', icon: <Users size={18}/>, tone: 'info' as const }] : []),
-    ...(hasPermission(['admin', 'direcao', 'coordenacao']) ? [{ to: '/configuracoes', label: 'Configurações', icon: <Settings size={18}/>, tone: 'success' as const }] : []),
+    ...(hasPermission(['admin']) ? [{ to: '/usuarios', label: 'Usuários', icon: <Users size={18}/>, tone: 'info' as const }] : []),
+    ...(hasPermission(['admin']) ? [{ to: '/configuracoes', label: 'Configurações', icon: <Settings size={18}/>, tone: 'success' as const }] : []),
   ]
 
   return (

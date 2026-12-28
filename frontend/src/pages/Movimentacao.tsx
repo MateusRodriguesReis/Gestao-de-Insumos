@@ -142,6 +142,12 @@ export default function MovimentacaoPage() {
           ? param
           : (periodoId && r.data.some(p => p.id === periodoId) ? periodoId : r.data[0].id)
         setPeriodoId(pid)
+        if (param !== pid) {
+          const params = new URLSearchParams(searchParams)
+          if (pid) params.set('periodo', pid)
+          else params.delete('periodo')
+          setSearchParams(params, { replace: true })
+        }
       }
       if (pid) await carregarOrganizacao(pid)
       else setOrganizacao(null)

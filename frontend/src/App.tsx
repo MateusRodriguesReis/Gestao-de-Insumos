@@ -51,10 +51,10 @@ function AppRoutes() {
       <Route path="/" element={<PrivateRoute><Layout /></PrivateRoute>}>
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />
-        <Route path="solicitacoes/nova" element={<PrivateRoute perfis={['docente','direcao','coordenacao']}><Solicitar /></PrivateRoute>} />
-        <Route path="solicitacoes/:id/editar" element={<PrivateRoute perfis={['docente','direcao','coordenacao']}><Solicitar /></PrivateRoute>} />
-        <Route path="solicitacoes/:id" element={<PrivateRoute perfis={['docente','direcao','coordenacao']}><SolicitarDetalhe /></PrivateRoute>} />
-        <Route path="solicitacoes" element={<PrivateRoute perfis={['docente','direcao','coordenacao']}><Solicitacoes /></PrivateRoute>} />
+        <Route path="solicitacoes/nova" element={<PrivateRoute perfis={['admin','docente','direcao','coordenacao']}><Solicitar /></PrivateRoute>} />
+        <Route path="solicitacoes/:id/editar" element={<PrivateRoute perfis={['admin','docente','direcao','coordenacao']}><Solicitar /></PrivateRoute>} />
+        <Route path="solicitacoes/:id" element={<PrivateRoute perfis={['admin','docente','direcao','coordenacao']}><SolicitarDetalhe /></PrivateRoute>} />
+        <Route path="solicitacoes" element={<PrivateRoute perfis={['admin','docente','direcao','coordenacao']}><Solicitacoes /></PrivateRoute>} />
         <Route path="solicitar" element={<Navigate to="/solicitacoes/nova" replace />} />
         <Route path="solicitar/:id" element={<RedirectSolicitarEdit />} />
         <Route path="movimentacao" element={<PrivateRoute perfis={['cozinha','docente','direcao','coordenacao','admin']}><Movimentacao /></PrivateRoute>} />
@@ -64,13 +64,13 @@ function AppRoutes() {
         <Route path="entradas" element={<PrivateRoute perfis={['cozinha','direcao','coordenacao','admin']}><Entradas /></PrivateRoute>} />
         <Route path="entradas/receber/:id" element={<PrivateRoute perfis={['cozinha','direcao','coordenacao','admin']}><ReceberEnvio /></PrivateRoute>} />
         <Route path="estoque/receber/:id" element={<RedirectEstoqueReceber />} />
-        <Route path="produtos" element={<PrivateRoute perfis={['direcao','coordenacao']}><Produtos /></PrivateRoute>} />
-        <Route path="categorias" element={<PrivateRoute perfis={['direcao','coordenacao']}><Categorias /></PrivateRoute>} />
-        <Route path="fornecedores" element={<PrivateRoute perfis={['direcao']}><Fornecedores /></PrivateRoute>} />
+        <Route path="produtos" element={<PrivateRoute perfis={['admin','direcao']}><Produtos /></PrivateRoute>} />
+        <Route path="categorias" element={<PrivateRoute perfis={['admin','direcao']}><Categorias /></PrivateRoute>} />
+        <Route path="fornecedores" element={<PrivateRoute perfis={['admin']}><Fornecedores /></PrivateRoute>} />
         <Route path="aquisicao" element={<PrivateRoute perfis={['direcao']}><Aquisicao /></PrivateRoute>} />
-        <Route path="usuarios" element={<PrivateRoute perfis={['admin','direcao']}><Usuarios /></PrivateRoute>} />
+        <Route path="usuarios" element={<PrivateRoute perfis={['admin']}><Usuarios /></PrivateRoute>} />
         <Route path="relatorios" element={<PrivateRoute perfis={['direcao','coordenacao']}><Relatorios /></PrivateRoute>} />
-        <Route path="configuracoes" element={<PrivateRoute perfis={['admin','direcao','coordenacao']}><Configuracoes /></PrivateRoute>} />
+        <Route path="configuracoes" element={<PrivateRoute perfis={['admin']}><Configuracoes /></PrivateRoute>} />
         <Route path="manutencao" element={<PrivateRoute perfis={['admin']}><Manutencao /></PrivateRoute>} />
         <Route path="conta" element={<MinhaConta />} />
       </Route>

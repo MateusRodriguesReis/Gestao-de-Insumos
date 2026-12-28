@@ -49,7 +49,7 @@ def listar_categorias(db: Session = Depends(get_db), _=Depends(get_current_user)
 
 
 @router_cat.post("", response_model=CategoriaOut, status_code=201)
-def criar_categoria(payload: CategoriaCreate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao", "coordenacao"))):
+def criar_categoria(payload: CategoriaCreate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao"))):
     if db.query(Categoria).filter(Categoria.nome == payload.nome).first():
         raise HTTPException(status_code=400, detail="Categoria já existe")
     cat = Categoria(id=str(uuid.uuid4()), **payload.model_dump())
@@ -60,7 +60,7 @@ def criar_categoria(payload: CategoriaCreate, db: Session = Depends(get_db), _=D
 
 
 @router_cat.put("/{cat_id}", response_model=CategoriaOut)
-def atualizar_categoria(cat_id: str, payload: CategoriaUpdate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao", "coordenacao"))):
+def atualizar_categoria(cat_id: str, payload: CategoriaUpdate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao"))):
     cat = db.query(Categoria).filter(Categoria.id == cat_id).first()
     if not cat:
         raise HTTPException(status_code=404, detail="Categoria não encontrada")
@@ -72,7 +72,7 @@ def atualizar_categoria(cat_id: str, payload: CategoriaUpdate, db: Session = Dep
 
 
 @router_cat.delete("/{cat_id}", status_code=204)
-def deletar_categoria(cat_id: str, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "coordenacao"))):
+def deletar_categoria(cat_id: str, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao"))):
     cat = db.query(Categoria).filter(Categoria.id == cat_id).first()
     if not cat:
         raise HTTPException(status_code=404, detail="Categoria não encontrada")
@@ -101,7 +101,7 @@ def listar_produtos(
 
 
 @router_prod.post("", response_model=ProdutoOut, status_code=201)
-def criar_produto(payload: ProdutoCreate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao", "coordenacao"))):
+def criar_produto(payload: ProdutoCreate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao"))):
     try:
         apresentacao_id = validar_apresentacao_id(db, payload.apresentacao_id)
         unidade_medida_id = validar_unidade_id(db, payload.unidade_medida_id)
@@ -128,7 +128,7 @@ def criar_produto(payload: ProdutoCreate, db: Session = Depends(get_db), _=Depen
 
 
 @router_prod.put("/{prod_id}", response_model=ProdutoOut)
-def atualizar_produto(prod_id: str, payload: ProdutoUpdate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao", "coordenacao"))):
+def atualizar_produto(prod_id: str, payload: ProdutoUpdate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao"))):
     prod = db.query(Produto).filter(Produto.id == prod_id).first()
     if not prod:
         raise HTTPException(status_code=404, detail="Produto não encontrado")
@@ -161,7 +161,7 @@ def atualizar_produto(prod_id: str, payload: ProdutoUpdate, db: Session = Depend
 
 
 @router_prod.delete("/{prod_id}", status_code=204)
-def deletar_produto(prod_id: str, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "coordenacao"))):
+def deletar_produto(prod_id: str, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao"))):
     prod = db.query(Produto).filter(Produto.id == prod_id).first()
     if not prod:
         raise HTTPException(status_code=404, detail="Produto não encontrado")
