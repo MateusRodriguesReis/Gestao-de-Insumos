@@ -2,30 +2,34 @@
 Executa: python seed.py
 Cria o usuário admin inicial e categorias padrão.
 """
-import sys
 import os
+import sys
+import uuid
+
 sys.path.insert(0, os.path.dirname(__file__))
 
 from app.db.session import SessionLocal, Base, engine
 from app.models import Usuario, Categoria
 from app.core.security import get_password_hash
-import uuid
 
 Base.metadata.create_all(bind=engine)
 
 db = SessionLocal()
 
+admin_email = os.environ.get("SEED_ADMIN_EMAIL", "admin@admin.com")
+admin_password = os.environ.get("SEED_ADMIN_PASSWORD", "admin123")
+
 # Admin
-if not db.query(Usuario).filter(Usuario.email == "admin@admin.com").first():
+if not db.query(Usuario).filter(Usuario.email == admin_email).first():
     admin = Usuario(
         id=str(uuid.uuid4()),
         nome="Administrador",
-        email="admin@admin.com",
-        senha_hash=get_password_hash("admin123"),
+        email=admin_email,
+        senha_hash=get_password_hash(admin_password),
         perfil="admin",
     )
     db.add(admin)
-    print("✓ Admin criado — admin@admin.com / admin123")
+    print(f"✓ Admin criado — {admin_email}")
 else:
     print("→ Admin já existe")
 
