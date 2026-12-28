@@ -59,6 +59,11 @@ class UsuarioOut(UsuarioBase):
         from_attributes = True
 
 
+class UsuarioResetSenhaOut(BaseModel):
+    usuario: UsuarioOut
+    senha_temporaria: str
+
+
 # ── Categoria ─────────────────────────────────────────────────────────────────
 
 class CategoriaBase(BaseModel):
@@ -241,6 +246,21 @@ class ItemSolicitacaoUpdate(BaseModel):
         if v is None:
             return v
         return parse_decimal_input(v)
+
+
+class ItemSolicitacaoLote(BaseModel):
+    produto_id: str
+    quantidade_solicitada: Decimal
+    observacao: Optional[str] = Field(None, max_length=50)
+
+    @field_validator("quantidade_solicitada", mode="before")
+    @classmethod
+    def _parse_quantidade(cls, v):
+        return parse_decimal_input(v)
+
+
+class SolicitacaoItensLote(BaseModel):
+    itens: List[ItemSolicitacaoLote]
 
 
 class SolicitacaoUpdate(BaseModel):

@@ -153,6 +153,13 @@ export function EmptyState({ message='Nenhum item encontrado', action }: { messa
 export function LoadingSpinner() {
   return <div className="flex items-center justify-center py-8 sm:py-12"><Loader2 size={32} className="animate-spin text-brand-600"/></div>
 }
+export function TableScrollHint() {
+  return (
+    <p className="px-4 py-2 text-xs text-stone-400 border-b border-stone-100 xl:hidden">
+      Role horizontalmente para ver todas as colunas.
+    </p>
+  )
+}
 export function Alert({ type, message }: { type: 'error'|'success'|'warning'; message: string }) {
   const s = {
     error: `${semantic.danger.bg} ${semantic.danger.border} ${semantic.danger.text}`,

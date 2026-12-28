@@ -7,7 +7,6 @@ import api, { getErrorMessage } from '../services/api'
 import type { Usuario } from '../types'
 import { Button, Card, CardHeader, Input, Select, Modal, EmptyState, LoadingSpinner, Alert, Badge, ConfirmDialog, AlertDialog } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
-import { SENHA_PADRAO } from '../constants/auth'
 
 const PERFIS_CRIAR = ['admin','docente','direcao','coordenacao','cozinha']
 
@@ -107,10 +106,10 @@ export default function Usuarios() {
   async function confirmarResetSenha() {
     if (!resetSenhaDlg) return
     try {
-      await api.post(`/usuarios/${resetSenhaDlg.id}/reset-senha`)
+      const r = await api.post<{ senha_temporaria: string }>(`/usuarios/${resetSenhaDlg.id}/reset-senha`)
       setAlertDlg({
         title: 'Senha resetada',
-        description: `A senha de "${resetSenhaDlg.nome}" foi alterada para ${SENHA_PADRAO}.`,
+        description: `Senha temporária de "${resetSenhaDlg.nome}": ${r.data.senha_temporaria}. Informe-a ao usuário e peça que altere no próximo acesso.`,
         variant: 'success',
       })
     } catch (e) { setAlertDlg({ title: 'Erro ao resetar senha', description: getErrorMessage(e), variant: 'error' }) }
@@ -126,8 +125,7 @@ export default function Usuarios() {
       </p>
       {isAdmin && (
         <p className="mt-2">
-          Como administrador, você pode <strong>resetar a senha</strong> de qualquer usuário para a senha padrão:{' '}
-          <code className="rounded bg-white/90 px-1.5 py-0.5 text-sky-900 border border-sky-200 font-mono text-xs">{SENHA_PADRAO}</code>
+          Como administrador, você pode <strong>resetar a senha</strong> de qualquer usuário. Uma senha temporária será exibida uma única vez.
         </p>
       )}
     </div>
@@ -223,7 +221,7 @@ export default function Usuarios() {
           onClose={() => setResetSenhaDlg(null)}
           onConfirm={confirmarResetSenha}
           title="Resetar senha?"
-          description={resetSenhaDlg ? `A senha de "${resetSenhaDlg.nome}" será alterada para a senha padrão (${SENHA_PADRAO}).` : ''}
+          description={resetSenhaDlg ? `Uma senha temporária será gerada para "${resetSenhaDlg.nome}" e exibida uma única vez.` : ''}
           confirmLabel="Sim, resetar"
           variant="danger"
         />
@@ -303,7 +301,7 @@ export default function Usuarios() {
                           <button onClick={() => setDesativarDlg(u)} className="p-1.5 rounded-lg hover:bg-red-50 text-stone-400 hover:text-red-600" title="Desativar"><UserX size={15}/></button>
                         )}
                         {isAdmin && u.ativo && (
-                          <button onClick={() => setResetSenhaDlg(u)} className="p-1.5 rounded-lg hover:bg-amber-50 text-stone-400 hover:text-amber-600" title={`Resetar senha para ${SENHA_PADRAO}`}><KeyRound size={15}/></button>
+                          <button onClick={() => setResetSenhaDlg(u)} className="p-1.5 rounded-lg hover:bg-amber-50 text-stone-400 hover:text-amber-600" title="Gerar senha temporária"><KeyRound size={15}/></button>
                         )}
                         {somenteLeitura && (
                           <span className="text-xs text-stone-400 italic">Gerido em Fornecedores</span>
@@ -335,7 +333,7 @@ export default function Usuarios() {
         onClose={() => setResetSenhaDlg(null)}
         onConfirm={confirmarResetSenha}
         title="Resetar senha?"
-        description={resetSenhaDlg ? `A senha de "${resetSenhaDlg.nome}" será alterada para a senha padrão (${SENHA_PADRAO}).` : ''}
+        description={resetSenhaDlg ? `Uma senha temporária será gerada para "${resetSenhaDlg.nome}" e exibida uma única vez.` : ''}
         confirmLabel="Sim, resetar"
         variant="danger"
       />

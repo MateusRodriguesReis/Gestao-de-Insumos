@@ -3,24 +3,24 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List
+import secrets
 from app.db.session import get_db
 from app.api.deps import get_current_user, require_perfil
 from app.models import Usuario
-from app.schemas import UsuarioCreate, UsuarioUpdate, UsuarioOut
+from app.schemas import UsuarioCreate, UsuarioUpdate, UsuarioOut, UsuarioResetSenhaOut
 from app.core.security import get_password_hash
-from app.core.config import settings
 import uuid
 
 router = APIRouter()
 
 
 @router.get("", response_model=List[UsuarioOut])
-def listar(db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao"))):
+def listar(db: Session = Depends(get_db), _=Depends(require_perfil("admin"))):
     return db.query(Usuario).all()
 
 
 @router.post("", response_model=UsuarioOut, status_code=201)
-def criar(payload: UsuarioCreate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao"))):
+def criar(payload: UsuarioCreate, db: Session = Depends(get_db), _=Depends(require_perfil("admin"))):
     if payload.perfil == "fornecedor":
         raise HTTPException(
             status_code=400,
@@ -50,7 +50,7 @@ def buscar(user_id: str, db: Session = Depends(get_db), _=Depends(get_current_us
 
 
 @router.put("/{user_id}", response_model=UsuarioOut)
-def atualizar(user_id: str, payload: UsuarioUpdate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao"))):
+def atualizar(user_id: str, payload: UsuarioUpdate, db: Session = Depends(get_db), _=Depends(require_perfil("admin"))):
     user = db.query(Usuario).filter(Usuario.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
@@ -75,7 +75,7 @@ def atualizar(user_id: str, payload: UsuarioUpdate, db: Session = Depends(get_db
 
 
 @router.delete("/{user_id}", status_code=204)
-def deletar(user_id: str, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao"))):
+def deletar(user_id: str, db: Session = Depends(get_db), _=Depends(require_perfil("admin"))):
     user = db.query(Usuario).filter(Usuario.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
@@ -88,7 +88,7 @@ def deletar(user_id: str, db: Session = Depends(get_db), _=Depends(require_perfi
     db.commit()
 
 
-@router.post("/{user_id}/reset-senha", response_model=UsuarioOut)
+@router.post("/{user_id}/reset-senha", response_model=UsuarioResetSenhaOut)
 def resetar_senha(
     user_id: str,
     db: Session = Depends(get_db),
@@ -97,7 +97,8 @@ def resetar_senha(
     user = db.query(Usuario).filter(Usuario.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
-    user.senha_hash = get_password_hash(settings.DEFAULT_PASSWORD)
+    senha_temporaria = secrets.token_urlsafe(12)
+    user.senha_hash = get_password_hash(senha_temporaria)
     db.commit()
     db.refresh(user)
-    return user
+    return {"usuario": user, "senha_temporaria": senha_temporaria}

@@ -322,28 +322,16 @@ export function Solicitar() {
       const sol = await garantirSol()
       const prodIds = new Set([...Object.keys(qtds), ...Object.keys(itensMapa)])
 
-      const promises: Promise<unknown>[] = []
+      const itensLote: { produto_id: string; quantidade_solicitada: number; observacao: string | null }[] = []
       for (const prodId of prodIds) {
         const qtdStr = qtds[prodId] ?? ''
         const qtdNum = parseDecimalInput(qtdStr)
-        const item   = itensMapa[prodId]
         const obs    = observacoes[prodId]?.trim().slice(0, MAX_OBS_ITEM_SOLICITACAO) || null
-        if (!qtdStr || qtdNum == null || qtdNum <= 0) {
-          if (item) promises.push(api.delete(`/solicitacoes/${sol.id}/itens/${item.id}`))
-        } else if (item) {
-          promises.push(api.put(`/solicitacoes/${sol.id}/itens/${item.id}`, {
-            quantidade_solicitada: qtdNum,
-            observacao: obs,
-          }))
-        } else {
-          promises.push(api.post(`/solicitacoes/${sol.id}/itens`, {
-            produto_id: prodId,
-            quantidade_solicitada: qtdNum,
-            observacao: obs,
-          }))
+        if (qtdStr && qtdNum != null && qtdNum > 0) {
+          itensLote.push({ produto_id: prodId, quantidade_solicitada: qtdNum, observacao: obs })
         }
       }
-      await Promise.all(promises)
+      await api.put(`/solicitacoes/${sol.id}/itens/lote`, { itens: itensLote })
       await loadData('revisar')
     } catch (e) {
       setError(getErrorMessage(e))

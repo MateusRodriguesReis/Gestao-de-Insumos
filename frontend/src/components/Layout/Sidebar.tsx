@@ -10,6 +10,7 @@ import {
   isNavItemActive,
 } from '../../config/navigation'
 import { NavIcon } from './navIcons'
+import { labelPerfil } from '../../utils/perfil'
 
 interface SidebarProps {
   collapsed?: boolean
@@ -21,6 +22,7 @@ export default function Sidebar({ collapsed = false, onClose }: SidebarProps) {
   const location = useLocation()
   const navigate = useNavigate()
   const visible = filterVisibleNavItems(usuario?.perfil, hasPermission)
+    .filter(item => !(item.to === '/manutencao' && usuario?.email === 'admin@admin.com'))
 
   function handleLogout() {
     logout()
@@ -86,7 +88,7 @@ export default function Sidebar({ collapsed = false, onClose }: SidebarProps) {
             {!collapsed && (
               <div className="app-sidebar-profile-copy">
                 <p className="app-sidebar-profile-name">{usuario?.nome}</p>
-                <p className="app-sidebar-profile-meta">{usuario?.perfil}</p>
+                <p className="app-sidebar-profile-meta">{labelPerfil(usuario?.perfil)}</p>
               </div>
             )}
           </NavLink>

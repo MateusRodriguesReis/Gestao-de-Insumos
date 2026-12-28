@@ -94,6 +94,11 @@ def direcao_user(db_session):
 
 
 @pytest.fixture()
+def coordenacao_user(db_session):
+    return _mk_user(db_session, nome="Coordenação", email="coordenacao@test.com", perfil="coordenacao")
+
+
+@pytest.fixture()
 def fornecedor_user(db_session):
     u = _mk_user(db_session, nome="Fornecedor User", email="forn@test.com", perfil="fornecedor")
     f = Fornecedor(

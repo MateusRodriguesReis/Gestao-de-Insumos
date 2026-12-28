@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 480
     DEFAULT_PASSWORD: str = "Q!w2e3r4"
+    DEMO_ADMIN_EMAIL: str = "admin@admin.com"
+    ALLOW_DEMO_MAINTENANCE: bool = False
     CORS_ORIGINS: str = (
         "http://localhost:5173,"
         "http://127.0.0.1:5173,"

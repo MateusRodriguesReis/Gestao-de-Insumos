@@ -6,11 +6,18 @@ import { Link } from 'react-router-dom'
 import { Plus, CheckCircle, Trash2, AlertTriangle, Clock, Package, Printer } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'
 import type { Estoque, Produto, Fornecedor } from '../types'
-import { Button, Card, CardHeader, Input, Select, Textarea, Modal, EmptyState, LoadingSpinner, Alert, StatusEstoqueBadge, OrigemEntradaBadge, ConfirmDialog } from '../components/ui'
+import { Button, Card, CardHeader, Input, Select, Textarea, Modal, EmptyState, LoadingSpinner, Alert, StatusEstoqueBadge, OrigemEntradaBadge, ConfirmDialog, TableScrollHint } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { semantic } from '../utils/semanticColors'
 import { groupEstoquePorCategoria } from '../utils/groupByCategoria'
 import { exportarListaInsumosEstoque, geradorFromUsuario } from '../utils/listaInsumosPdf'
+
+function formatarDataIso(valor?: string | null): string {
+  if (!valor) return '—'
+  const partes = valor.slice(0, 10).split('-')
+  if (partes.length !== 3) return valor
+  return `${partes[2]}/${partes[1]}/${partes[0]}`
+}
 
 export default function EstoquePage() {
   const { canWrite, usuario } = useAuth()
@@ -211,6 +218,8 @@ export default function EstoquePage() {
           </Select>
         </div>
         {loading ? <LoadingSpinner/> : itensFiltrados.length === 0 ? <EmptyState/> : (
+          <>
+          <TableScrollHint />
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -241,8 +250,8 @@ export default function EstoquePage() {
                       )}
                     </td>
                     <td className="px-4 py-1 font-semibold text-stone-800">{Number(e.quantidade_atual)} {e.produto?.unidade_medida}</td>
-                    <td className="px-4 py-1 text-stone-500 whitespace-nowrap">{e.data_entrada}</td>
-                    <td className="px-4 py-1 text-stone-500 whitespace-nowrap">{e.data_validade}</td>
+                    <td className="px-4 py-1 text-stone-500 whitespace-nowrap">{formatarDataIso(e.data_entrada)}</td>
+                    <td className="px-4 py-1 text-stone-500 whitespace-nowrap">{formatarDataIso(e.data_validade)}</td>
                     <td className="px-4 py-1 text-stone-400">{e.lote || '—'}</td>
                     <td className="px-4 py-1"><StatusEstoqueBadge status={e.status}/></td>
                     {canWrite && (
@@ -283,6 +292,7 @@ export default function EstoquePage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
 

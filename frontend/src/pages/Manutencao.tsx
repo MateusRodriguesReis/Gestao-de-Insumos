@@ -51,6 +51,9 @@ export default function Manutencao() {
   if (usuario?.perfil !== 'admin') {
     return <Alert type="error" message="Acesso restrito ao administrador." />
   }
+  if (usuario.email === 'admin@admin.com') {
+    return <Alert type="error" message="A manutenção destrutiva não está disponível para o administrador demo." />
+  }
 
   function toggleGrupo(id: string) {
     setSelecionados(prev => {

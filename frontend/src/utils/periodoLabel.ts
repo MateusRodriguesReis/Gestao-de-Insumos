@@ -17,6 +17,17 @@ const TIPO_PERIODO_LABEL: Record<TipoPeriodo, string> = {
   avulso: 'Avulso',
 }
 
+export function formatarDataIso(valor?: string | null): string {
+  if (!valor) return '—'
+  const data = parseDataLocal(valor)
+  if (Number.isNaN(data.getTime())) return valor
+  return data.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+}
+
 function labelTipoPeriodo(tipo: TipoPeriodo | string): string {
   return TIPO_PERIODO_LABEL[tipo as TipoPeriodo] ?? tipo
 }
@@ -28,7 +39,9 @@ export function descricaoPeriodo(p: Periodo): string {
     return `${DIAS_SEMANA[p.dia_semana_inicio ?? 0]} a ${DIAS_SEMANA[p.dia_semana_fim ?? 0]}${horario}`
   }
   if (p.tipo === 'mensal') return `Dia ${p.dia_inicio} ao ${p.dia_fim} de cada mês${horario}`
-  if (p.tipo === 'avulso') return `De ${p.data_inicio ?? '—'} até ${p.data_fim ?? '—'}`
+  if (p.tipo === 'avulso') {
+    return `De ${formatarDataIso(p.data_inicio)} até ${formatarDataIso(p.data_fim)}`
+  }
   return ''
 }
 

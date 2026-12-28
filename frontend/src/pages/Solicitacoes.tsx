@@ -5,13 +5,13 @@ import { useEffect, useState, useMemo, Fragment } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   CheckCircle, XCircle, Eye, Trash2, Pencil, Plus, Search, Send, Truck,
-  ArrowLeft, DollarSign, Lightbulb, ChevronRight, Printer,
+  ArrowLeft, DollarSign, Lightbulb, ChevronRight, Printer, Undo2,
 } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'
 import type { Solicitacao, Produto, Fornecedor, SolicitacaoFornecedor, Periodo, Consolidado, ItemSolicitacao, OpcaoProduto } from '../types'
 import {
   Button, Card, CardHeader, Select, Modal, EmptyState, LoadingSpinner,
-  StatusSolicitacaoBadge, Tabs, Input, Alert, ConfirmDialog, AlertDialog, Pagination, Badge, StatusEnvioBadge,
+  StatusSolicitacaoBadge, Tabs, Input, Alert, ConfirmDialog, AlertDialog, Pagination, Badge, StatusEnvioBadge, TableScrollHint,
 } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { groupConsolidadoPorCategoria, groupItensSolicitacaoPorCategoria } from '../utils/groupByCategoria'
@@ -55,6 +55,7 @@ export default function Solicitacoes() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const isDocente = usuario?.perfil === 'docente'
+  const isAdmin = usuario?.perfil === 'admin'
   const isCoordenacao = usuario?.perfil === 'coordenacao'
   const visaoCoord: 'minhas' | 'docentes' = searchParams.get('visao') === 'minhas' ? 'minhas' : 'docentes'
   const mostrarVisaoPessoal = isDocente || (isCoordenacao && visaoCoord === 'minhas')
@@ -90,6 +91,8 @@ export default function Solicitacoes() {
   const [porPagina,  setPorPagina]  = useState(10)
   const [enviarSol,  setEnviarSol]  = useState<Solicitacao | null>(null)
   const [excluirSol, setExcluirSol] = useState<Solicitacao | null>(null)
+  const [confirmarStatus, setConfirmarStatus] = useState<{ sol: Solicitacao; status: 'aprovada' | 'rejeitada' } | null>(null)
+  const [desfazerStatus, setDesfazerStatus] = useState<Solicitacao | null>(null)
 
   // ── estado admin / coord ────────────────────────────────────────────────────
   const [periodos,       setPeriodos]       = useState<Periodo[]>([])
@@ -315,6 +318,15 @@ export default function Solicitacoes() {
     } catch (e) { notify('Erro ao atualizar status', getErrorMessage(e)) }
   }
 
+  async function confirmarDesfazerStatus() {
+    if (!desfazerStatus) return
+    try {
+      await atualizarStatus(desfazerStatus, 'em_analise')
+    } finally {
+      setDesfazerStatus(null)
+    }
+  }
+
   async function aprovarItemSugestao() {
     if (!aprovarItem) return
     try {
@@ -510,9 +522,9 @@ export default function Solicitacoes() {
   // VISÃO PESSOAL (docente / coord — aba Minhas)
   // ════════════════════════════════════════════════════════════════════════════
   if (mostrarVisaoPessoal) {
-    const canSend = (s: Solicitacao) => s.status === 'rascunho' || s.status === 'enviada'
-    const canEdit = (s: Solicitacao) => s.status === 'rascunho' || s.status === 'enviada'
-    const canDelete = (s: Solicitacao) => s.status === 'rascunho' || s.status === 'enviada'
+    const canSend = (s: Solicitacao) => s.status === 'rascunho'
+    const canEdit = (s: Solicitacao) => s.status === 'rascunho'
+    const canDelete = (s: Solicitacao) => s.status === 'rascunho'
 
     return (
       <div className="max-w-5xl mx-auto w-full flex flex-col gap-5">
@@ -523,7 +535,7 @@ export default function Solicitacoes() {
 
         <Card>
           <CardHeader
-            title={`Minhas Solicitações (${solicitacoes.length})`}
+            title={`Minhas Solicitações (${loading ? '…' : solicitacoes.length})`}
             actions={solicitacoes.length > 0 ? (
               <Button className="w-full sm:w-auto" icon={<Plus size={16}/>} onClick={() => navigate('/solicitacoes/nova', { state: { nova: true } })}>
                 Nova solicitação
@@ -795,6 +807,13 @@ export default function Solicitacoes() {
       {adminTabs.length > 1 && (
         <Tabs tabs={adminTabs} active={tab} onChange={handleTabChange}/>
       )}
+      {isAdmin && tab === 'solicitacoes' && (
+        <div className="flex justify-end">
+          <Button icon={<Plus size={16}/>} onClick={() => navigate('/solicitacoes/nova', { state: { nova: true } })}>
+            Nova solicitação
+          </Button>
+        </div>
+      )}
 
       {(tab === 'solicitacoes' || tab === 'totais') && !periodoSel && (
         <div className="flex flex-col items-center gap-5 w-full max-w-4xl mx-auto">
@@ -834,7 +853,7 @@ export default function Solicitacoes() {
       {tab === 'solicitacoes' && periodoSel && (
         <Card>
           <CardHeader
-            title={`Solicitações — ${periodoSel.nome} (${solicitacoes.length})`}
+            title={`Solicitações — ${periodoSel.nome} (${loading ? '…' : solicitacoes.length})`}
             actions={
               <Button variant="secondary" icon={<ArrowLeft size={15}/>} onClick={() => { setPeriodoSel(null); setSolicitacoes([]) }}>
                 Voltar aos períodos
@@ -856,8 +875,9 @@ export default function Solicitacoes() {
             <EmptyState message="Nenhuma solicitação neste período"/>
           ) : (
             <>
+              <TableScrollHint />
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full min-w-[900px] text-sm">
                   <thead>
                     <tr className="border-b border-stone-100 text-left bg-stone-50">
                       <th className="px-4 py-1.5 text-xs font-semibold text-stone-500 uppercase tracking-wide">Docente</th>
@@ -865,7 +885,7 @@ export default function Solicitacoes() {
                       <th className="px-4 py-1.5 text-xs font-semibold text-stone-500 uppercase tracking-wide">A comprar</th>
                       <th className="px-4 py-1.5 text-xs font-semibold text-stone-500 uppercase tracking-wide">Provisórios</th>
                       <th className="px-4 py-1.5 text-xs font-semibold text-stone-500 uppercase tracking-wide">Status</th>
-                      <th className="px-4 py-1"/>
+                      <th className="px-4 py-1 sticky right-0 z-10 bg-stone-50"/>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-stone-50">
@@ -887,7 +907,7 @@ export default function Solicitacoes() {
                             )}
                           </td>
                           <td className="px-4 py-1"><StatusSolicitacaoBadge status={s.status}/></td>
-                          <td className="px-4 py-1">
+                          <td className="px-4 py-1 sticky right-0 z-10 bg-white">
                             <div className="flex items-center gap-1 justify-end">
                               <button onClick={() => abrirDetalhe(s)} className="p-1.5 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-blue-600" title="Ver detalhes">
                                 <Eye size={15}/>
@@ -896,13 +916,18 @@ export default function Solicitacoes() {
                                 <>
                                   {podeAprovarSolicitacao(s) && (s.status === 'enviada' || s.status === 'em_analise') && (
                                     <>
-                                      <button onClick={() => atualizarStatus(s, 'aprovada')} disabled={itensProvisoriosPendentes(s).length > 0} className={`p-1.5 rounded-lg ${itensProvisoriosPendentes(s).length > 0 ? 'text-stone-300 cursor-not-allowed' : 'hover:bg-emerald-50 text-stone-400 hover:text-emerald-600'}`} title={itensProvisoriosPendentes(s).length > 0 ? 'Resolva os itens pendentes primeiro' : 'Aprovar'}>
+                                      <button onClick={() => setConfirmarStatus({ sol: s, status: 'aprovada' })} disabled={itensProvisoriosPendentes(s).length > 0} className={`p-1.5 rounded-lg ${itensProvisoriosPendentes(s).length > 0 ? 'text-stone-300 cursor-not-allowed' : 'hover:bg-emerald-50 text-stone-400 hover:text-emerald-600'}`} title={itensProvisoriosPendentes(s).length > 0 ? 'Resolva os itens pendentes primeiro' : 'Aprovar'}>
                                         <CheckCircle size={15}/>
                                       </button>
-                                      <button onClick={() => atualizarStatus(s, 'rejeitada')} className="p-1.5 rounded-lg hover:bg-red-50 text-stone-400 hover:text-red-600" title="Rejeitar">
+                                      <button onClick={() => setConfirmarStatus({ sol: s, status: 'rejeitada' })} className="p-1.5 rounded-lg hover:bg-red-50 text-stone-400 hover:text-red-600" title="Rejeitar">
                                         <XCircle size={15}/>
                                       </button>
                                     </>
+                                  )}
+                                  {podeAprovarSolicitacao(s) && (s.status === 'aprovada' || s.status === 'rejeitada') && (
+                                    <button onClick={() => setDesfazerStatus(s)} className="p-1.5 rounded-lg hover:bg-amber-50 text-stone-400 hover:text-amber-600" title="Desfazer decisão">
+                                      <Undo2 size={15}/>
+                                    </button>
                                   )}
                                   {canWrite && (
                                     <button onClick={() => setExcluirSol(s)} className="p-1.5 rounded-lg hover:bg-red-50 text-stone-400 hover:text-red-600" title="Excluir">
@@ -1268,7 +1293,9 @@ export default function Solicitacoes() {
               <div className="flex items-center gap-3 flex-wrap">
                 <StatusSolicitacaoBadge status={detalheSol.status}/>
                 <span className="text-sm font-medium text-stone-800">{labelPeriodoSol(detalheSol)}</span>
-                <span className="text-sm text-stone-500">{detalheSol.itens.length} itens</span>
+                <span className="text-sm text-stone-500">
+                  {detalheSol.itens.length} {detalheSol.itens.length === 1 ? 'item' : 'itens'}
+                </span>
               </div>
               {referenciaDataSolicitacao(detalheSol) && (
                 <p className="text-sm text-stone-500 font-medium tracking-wide">{referenciaDataSolicitacao(detalheSol)}</p>
@@ -1625,6 +1652,29 @@ export default function Solicitacoes() {
         />
       )}
 
+      <ConfirmDialog
+        open={!!confirmarStatus}
+        onClose={() => setConfirmarStatus(null)}
+        onConfirm={() => {
+          if (confirmarStatus) void atualizarStatus(confirmarStatus.sol, confirmarStatus.status)
+        }}
+        title={confirmarStatus?.status === 'aprovada' ? 'Aprovar solicitação?' : 'Rejeitar solicitação?'}
+        description={confirmarStatus
+          ? `A solicitação de ${confirmarStatus.sol.docente?.nome || '—'} será ${confirmarStatus.status === 'aprovada' ? 'aprovada' : 'rejeitada'}.`
+          : ''}
+        confirmLabel={confirmarStatus?.status === 'aprovada' ? 'Sim, aprovar' : 'Sim, rejeitar'}
+        variant={confirmarStatus?.status === 'rejeitada' ? 'danger' : 'primary'}
+      />
+      <ConfirmDialog
+        open={!!desfazerStatus}
+        onClose={() => setDesfazerStatus(null)}
+        onConfirm={confirmarDesfazerStatus}
+        title="Desfazer decisão?"
+        description={desfazerStatus
+          ? `A solicitação de ${desfazerStatus.docente?.nome || '—'} voltará para análise.`
+          : ''}
+        confirmLabel="Sim, desfazer"
+      />
       <ConfirmDialog
         open={!!excluirSol}
         onClose={() => setExcluirSol(null)}

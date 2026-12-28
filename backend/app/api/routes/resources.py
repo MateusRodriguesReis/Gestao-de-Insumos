@@ -18,6 +18,7 @@ from app.models import (
 )
 from app.schemas import (
     SolicitacaoCreate, SolicitacaoOut, ItemSolicitacaoCreate, ItemSolicitacaoUpdate, ItemSolicitacaoOut,
+    SolicitacaoItensLote,
     EstoqueCreate, EstoqueOut, EstoqueChecarRequest, MovimentacaoCreate, MovimentacaoOut,
     AquisicaoCreate, AquisicaoOut,
     FornecedorCreate, FornecedorUpdate, FornecedorOut,
@@ -34,7 +35,6 @@ from app.schemas import (
 )
 from app.services.notificacoes import criar_notificacao, notificar_perfis
 from app.services.organizacao_cozinha import (
-    listar_periodos_com_recebimento,
     montar_organizacao_periodo,
 )
 from app.services.produto_opcoes import (
@@ -209,7 +209,7 @@ def _pode_editar_solicitacao(sol, user):
         return False
     if user.perfil in ("admin", "direcao"):
         return True
-    if _eh_solicitante(user) and sol.docente_id == user.id and sol.status in ("rascunho", "enviada"):
+    if _eh_solicitante(user) and sol.docente_id == user.id and sol.status == "rascunho":
         return True
     return False
 
@@ -238,7 +238,7 @@ def _resolver_apresentacao_id(
     return None
 
 
-PERFIS_GERENCIAR_PROVISORIOS = ("admin", "direcao", "coordenacao")
+PERFIS_GERENCIAR_PROVISORIOS = ("admin", "direcao")
 
 
 def _dono_solicitacao_e_docente(db: Session, sol: Solicitacao) -> bool:
@@ -358,6 +358,81 @@ def adicionar_item(
     return _item_solicitacao_to_out(_carregar_item_out(db, item.id))
 
 
+@router_sol.put("/{sol_id}/itens/lote", response_model=SolicitacaoOut)
+def salvar_itens_lote(
+    sol_id: str,
+    payload: SolicitacaoItensLote,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    sol = db.query(Solicitacao).filter(Solicitacao.id == sol_id).first()
+    if not sol:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    if not _pode_editar_solicitacao(sol, current_user):
+        raise HTTPException(status_code=403, detail="Sem permissão para editar esta solicitação")
+
+    ids_recebidos = {it.produto_id for it in payload.itens}
+    if len(ids_recebidos) != len(payload.itens):
+        raise HTTPException(status_code=422, detail="Não envie o mesmo produto mais de uma vez")
+
+    permitidas = None
+    if sol.periodo_id:
+        periodo = db.query(PeriodoSolicitacao).options(
+            joinedload(PeriodoSolicitacao.categorias)
+        ).filter(PeriodoSolicitacao.id == sol.periodo_id).first()
+        if periodo:
+            permitidas = get_categorias_permitidas_ids(periodo)
+
+    existentes = {
+        it.produto_id: it
+        for it in sol.itens
+        if it.produto_id
+    }
+
+    for item in sol.itens:
+        if item.produto_id and item.produto_id not in ids_recebidos:
+            db.delete(item)
+
+    for payload_item in payload.itens:
+        produto = db.query(Produto).filter(Produto.id == payload_item.produto_id).first()
+        if not produto:
+            raise HTTPException(status_code=404, detail="Produto não encontrado")
+        if permitidas is not None and produto.categoria_id not in permitidas:
+            raise HTTPException(
+                status_code=400,
+                detail="Produto fora das categorias permitidas neste período",
+            )
+
+        estoque_disp = db.query(Estoque).filter(
+            Estoque.produto_id == produto.id,
+            Estoque.quantidade_atual > 0,
+            Estoque.data_validade >= date.today(),
+            Estoque.status.notin_(["baixado", "perdido", "vencido"]),
+        ).all()
+        qtd_estoque = sum(float(e.quantidade_atual) for e in estoque_disp)
+        qtd_comprar = max(0, float(payload_item.quantidade_solicitada) - qtd_estoque)
+
+        item = existentes.get(produto.id)
+        if item:
+            item.quantidade_solicitada = payload_item.quantidade_solicitada
+            item.observacao = payload_item.observacao
+            item.quantidade_estoque = Decimal(str(min(qtd_estoque, float(payload_item.quantidade_solicitada))))
+            item.quantidade_comprar = Decimal(str(qtd_comprar))
+        else:
+            db.add(ItemSolicitacao(
+                id=str(uuid.uuid4()),
+                solicitacao_id=sol_id,
+                produto_id=produto.id,
+                quantidade_solicitada=payload_item.quantidade_solicitada,
+                quantidade_estoque=Decimal(str(min(qtd_estoque, float(payload_item.quantidade_solicitada)))),
+                quantidade_comprar=Decimal(str(qtd_comprar)),
+                observacao=payload_item.observacao,
+            ))
+
+    db.commit()
+    return _solicitacao_to_out(_carregar_solicitacao(db, sol_id))
+
+
 @router_sol.put("/{sol_id}/itens/{item_id}", response_model=ItemSolicitacaoOut)
 def atualizar_item(
     sol_id: str,
@@ -429,6 +504,8 @@ TRANSICOES_VALIDAS = {
     "rascunho": {"enviada"},
     "enviada": {"em_analise", "aprovada", "rejeitada"},
     "em_analise": {"aprovada", "rejeitada"},
+    "aprovada": {"em_analise"},
+    "rejeitada": {"em_analise"},
 }
 
 
@@ -445,7 +522,7 @@ def atualizar_status(sol_id: str, status: str, db: Session = Depends(get_db), cu
             raise HTTPException(status_code=403, detail="Você só pode alterar suas próprias solicitações")
         if status != "enviada":
             raise HTTPException(status_code=403, detail="Só é possível enviar a solicitação para análise")
-        if sol.status not in ("rascunho", "enviada"):
+        if sol.status != "rascunho":
             raise HTTPException(status_code=403, detail="Não é possível enviar uma solicitação neste estado")
     elif _pode_alterar_status_como_gestor(db, sol, current_user):
         if status not in TRANSICOES_VALIDAS.get(sol.status, set()):
@@ -465,6 +542,40 @@ def atualizar_status(sol_id: str, status: str, db: Session = Depends(get_db), cu
                 detail=f"Existem itens provisórios pendentes de análise: {', '.join(pendentes)}. Resolva antes de alterar o status.",
             )
 
+    if status == "em_analise" and sol.status in ("aprovada", "rejeitada"):
+        envio_existente = db.query(SolicitacaoFornecedor).filter(
+            SolicitacaoFornecedor.solicitacao_id == sol.id
+        ).first()
+        if envio_existente:
+            raise HTTPException(
+                status_code=400,
+                detail="Não é possível desfazer uma solicitação que já foi enviada ao fornecedor",
+            )
+
+    status_anterior = sol.status
+
+    if status == "enviada":
+        notificar_perfis(
+            db,
+            ["direcao", "coordenacao", "admin"],
+            tipo="solicitacao_enviada",
+            titulo="Nova solicitação enviada",
+            mensagem=f"{current_user.nome} enviou uma solicitação para análise.",
+            referencia_tipo="solicitacao",
+            referencia_id=sol_id,
+        )
+
+    if status == "aprovada":
+        criar_notificacao(
+            db,
+            usuario_id=sol.docente_id,
+            tipo="solicitacao_aprovada",
+            titulo="Solicitação aprovada",
+            mensagem="Sua solicitação foi aprovada.",
+            referencia_tipo="solicitacao",
+            referencia_id=sol_id,
+        )
+
     if status == "rejeitada":
         rejeitador = "Coordenação" if current_user.perfil == "coordenacao" else "Direção"
         criar_notificacao(
@@ -479,7 +590,7 @@ def atualizar_status(sol_id: str, status: str, db: Session = Depends(get_db), cu
 
     sol.status = status
     db.commit()
-    return {"ok": True}
+    return {"ok": True, "status_anterior": status_anterior, "status": status}
 
 
 @router_sol.delete("/{sol_id}", status_code=204)
@@ -489,6 +600,8 @@ def deletar_solicitacao(sol_id: str, db: Session = Depends(get_db), current_user
         raise HTTPException(status_code=404, detail="Solicitação não encontrada")
     if _eh_solicitante(current_user) and sol.docente_id != current_user.id:
         raise HTTPException(status_code=403, detail="Você só pode excluir suas próprias solicitações")
+    if _eh_solicitante(current_user) and sol.status != "rascunho":
+        raise HTTPException(status_code=403, detail="Não é possível excluir uma solicitação enviada")
     db.delete(sol)
     db.commit()
 
@@ -520,7 +633,7 @@ def aprovar_sugestao(
     item_id: str,
     payload: AprovarSugestaoRequest,
     db: Session = Depends(get_db),
-    current_user=Depends(require_perfil("admin", "direcao", "coordenacao")),
+    current_user=Depends(require_perfil("admin", "direcao")),
 ):
     item = db.query(ItemSolicitacao).options(
         joinedload(ItemSolicitacao.produto)
@@ -597,7 +710,7 @@ def rejeitar_sugestao(
     sol_id: str,
     item_id: str,
     db: Session = Depends(get_db),
-    current_user=Depends(require_perfil("admin", "direcao", "coordenacao")),
+    current_user=Depends(require_perfil("admin", "direcao")),
 ):
     item = db.query(ItemSolicitacao).options(
         joinedload(ItemSolicitacao.produto)
@@ -1074,7 +1187,7 @@ def listar_periodos_organizacao(
     db: Session = Depends(get_db),
     _=Depends(require_perfil("cozinha", "direcao", "coordenacao", "admin")),
 ):
-    periodos = listar_periodos_com_recebimento(db)
+    periodos = db.query(PeriodoSolicitacao).order_by(PeriodoSolicitacao.criado_em.desc()).all()
     return [periodo_to_out(p) for p in periodos]
 
 
@@ -1536,7 +1649,7 @@ def listar_fornecedores(db: Session = Depends(get_db), _=Depends(get_current_use
 
 
 @router_forn.post("", response_model=FornecedorOut, status_code=201)
-def criar_fornecedor(payload: FornecedorCreate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao"))):
+def criar_fornecedor(payload: FornecedorCreate, db: Session = Depends(get_db), _=Depends(require_perfil("admin"))):
     if db.query(Usuario).filter(Usuario.email == payload.email).first():
         raise HTTPException(status_code=400, detail="Email já cadastrado")
     user = Usuario(
@@ -1562,7 +1675,7 @@ def criar_fornecedor(payload: FornecedorCreate, db: Session = Depends(get_db), _
 
 
 @router_forn.put("/{forn_id}", response_model=FornecedorOut)
-def atualizar_fornecedor(forn_id: str, payload: FornecedorUpdate, db: Session = Depends(get_db), _=Depends(require_perfil("admin", "direcao"))):
+def atualizar_fornecedor(forn_id: str, payload: FornecedorUpdate, db: Session = Depends(get_db), _=Depends(require_perfil("admin"))):
     forn = db.query(Fornecedor).options(joinedload(Fornecedor.usuario)).filter(Fornecedor.id == forn_id).first()
     if not forn:
         raise HTTPException(status_code=404, detail="Fornecedor não encontrado")

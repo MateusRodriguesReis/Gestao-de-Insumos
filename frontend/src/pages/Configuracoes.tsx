@@ -10,6 +10,7 @@ import {
   EmptyState, LoadingSpinner, ConfirmDialog, Badge,
 } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import { formatarDataIso } from '../utils/periodoLabel'
 
 const TIPOS: { value: TipoPeriodo; label: string; desc: string }[] = [
   { value: 'diaria',  label: 'Diária',  desc: 'Abre todo dia, no mesmo horário' },
@@ -50,11 +51,11 @@ function descricaoPeriodo(p: Periodo): string {
   if (p.tipo === 'diaria')  return `Todo dia${horario || ' (dia todo)'}`
   if (p.tipo === 'semanal') return `${DIAS_SEMANA[p.dia_semana_inicio ?? 0]} a ${DIAS_SEMANA[p.dia_semana_fim ?? 0]}${horario}`
   if (p.tipo === 'mensal')  return `Dia ${p.dia_inicio} ao ${p.dia_fim} de cada mês${horario}`
-  if (p.tipo === 'avulso')  return `De ${p.data_inicio ?? '—'} até ${p.data_fim ?? '—'}`
+  if (p.tipo === 'avulso')  return `De ${formatarDataIso(p.data_inicio)} até ${formatarDataIso(p.data_fim)}`
   return ''
 }
 
-/** CRUD simples (nome único) para opções de produto — admin, direção e coordenação. */
+/** CRUD simples (nome único) para opções de produto — somente admin. */
 function CrudOpcoes({ titulo, singular, endpoint, descricao }: {
   titulo: string
   singular: string
@@ -156,7 +157,7 @@ function CrudOpcoes({ titulo, singular, endpoint, descricao }: {
 
 export default function Configuracoes() {
   const { usuario } = useAuth()
-  const podeGerenciarOpcoes = usuario?.perfil === 'admin' || usuario?.perfil === 'direcao' || usuario?.perfil === 'coordenacao'
+  const podeGerenciarOpcoes = usuario?.perfil === 'admin'
   const [periodos, setPeriodos] = useState<Periodo[]>([])
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [loading,  setLoading]  = useState(true)
